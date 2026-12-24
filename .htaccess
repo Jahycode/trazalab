@@ -1,0 +1,16 @@
+# Todo lo que se pida pasa por la carpeta public, la unica visible.
+# Se usa igual en XAMPP y en el hosting, donde no se puede elegir la carpeta raiz.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Sin mod_rewrite es mejor no mostrar nada.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
+# Archivos ocultos, como .env, nunca se entregan.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
