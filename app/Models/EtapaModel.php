@@ -16,14 +16,13 @@ class EtapaModel extends Model
      */
     public function cantidadPorEtapa(): array
     {
-        $sql = <<<'SQL'
-
-            SQL;
-
-        // Mientras no haya consulta, la página avisa que no hay datos.
-        if (trim($sql) === '') {
-            return [];
-        }
+        $sql = 'SELECT
+                    e.nombre AS etapa,
+                    COUNT(mantencion_id) AS cantidad
+                    FROM estados e
+                    LEFT JOIN historial_etapas he ON e.id = he.estado_id AND he.en_curso = 1
+                    WHERE e.id BETWEEN 1 AND 8
+                    GROUP BY e.id, e.nombre ORDER BY e.id;';
 
         return $this->db->query($sql)->getResultArray();
     }
