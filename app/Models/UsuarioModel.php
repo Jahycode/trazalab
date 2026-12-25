@@ -12,16 +12,43 @@ class UsuarioModel extends Model
 
     /**
      * Busca a la persona que intenta ingresar. Si no existe o está inactiva, devuelve null.
-     * El controlador usa cuatro columnas: id, nombre, perfil y clave_hash.
+     * El controlador usa todas estas columnas.
      */
     public function buscarPorCorreo(string $correo): ?array
     {
-        $sql = 'SELECT id, nombre, perfil, clave_hash 
+        $sql = 'SELECT id, nombre, perfil, clave_hash, intentos_fallidos, login_bloqueado_hasta
                 FROM usuarios u
                 WHERE correo = ?
                 AND activo = 1; ';
 
         // El correo reemplaza al signo ? de la consulta.
         return $this->db->query($sql, [$correo])->getRowArray();
+    }
+
+    /**
+     * Suma un intento fallido. Al quinto, bloquea la cuenta y vuelve a contar desde cero.
+     */
+    public function registrarFallo(int $id): void
+    {
+        $bloqueadoHasta = date('Y-m-d H:i:s', strtotime('+15 minutes'));
+
+        // El primer ? es la hora en que termina el bloqueo y el segundo, el id del usuario.
+        $sql = 'UPDATE usuarios SET 
+                login_bloqueado_hasta = IF(intentos_fallidos + 1 >= 5, ?, login_bloqueado_hasta),
+                intentos_fallidos = IF(intentos_fallidos + 1 >=5, 0, intentos_fallidos + 1)
+                WHERE id = ?;';
+
+        $this->db->query($sql, [$bloqueadoHasta, $id]);
+    }
+
+    /**
+     * La persona ingresó bien: borra los intentos fallidos y el bloqueo.
+     */
+    public function registrarIngreso(int $id): void
+    {
+        // El ? es el id del usuario.
+        $sql = 'UPDATE usuarios SET intentos_fallidos = 0, login_bloqueado_hasta = NULL WHERE id = ?;';
+
+        $this->db->query($sql, [$id]);
     }
 }

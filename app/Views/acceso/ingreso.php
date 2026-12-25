@@ -1,3 +1,4 @@
+<?php $correo = session()->getFlashdata('correo') ?? ''; ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -21,11 +22,13 @@
 
             <div class="grupo">
                 <label for="correo">Correo</label>
-                <input class="campo" id="correo" name="correo" type="email" autocomplete="username" required autofocus>
+                <input class="campo" id="correo" name="correo" type="email" autocomplete="username"
+                       value="<?= esc($correo) ?>" required <?= $correo === '' ? 'autofocus' : '' ?>>
             </div>
             <div class="grupo">
                 <label for="clave">Contraseña</label>
-                <input class="campo" id="clave" name="clave" type="password" autocomplete="current-password" required>
+                <input class="campo" id="clave" name="clave" type="password" autocomplete="current-password"
+                       required <?= $correo === '' ? '' : 'autofocus' ?>>
             </div>
             <button class="boton guardar">Entrar</button>
         </form>

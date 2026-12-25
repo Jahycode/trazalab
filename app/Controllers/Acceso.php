@@ -7,6 +7,9 @@ use CodeIgniter\HTTP\RedirectResponse;
 
 class Acceso extends BaseController
 {
+    // El mismo límite que usa UsuarioModel::registrarFallo().
+    private const MAX_INTENTOS = 5;
+
     /**
      * Muestra el formulario de ingreso.
      */
@@ -31,19 +34,36 @@ class Acceso extends BaseController
         ];
 
         if (! $this->validate($reglas)) {
-            return $this->rechazar();
+            return $this->rechazar('Escribe tu correo y tu contraseña.');
         }
 
         $datos = $this->validator->getValidated();
 
         // 2. Busca a la persona y compara la contraseña con el hash guardado.
-        $usuario = model(UsuarioModel::class)->buscarPorCorreo($datos['correo']);
+        $usuarios = model(UsuarioModel::class);
+        $usuario  = $usuarios->buscarPorCorreo($datos['correo']);
 
-        if ($usuario === null || ! password_verify($datos['clave'], $usuario['clave_hash'])) {
-            return $this->rechazar();
+        if ($usuario === null) {
+            $estado = $this->contarDesconocido($datos['correo']);
+
+            return $this->rechazar($this->mensajeFallo($estado));
         }
 
-        // 3. Renueva el identificador de la sesión y recuerda quién ingresó.
+        if ($this->estaBloqueado($usuario)) {
+            return $this->rechazar($this->mensajeFallo($usuario));
+        }
+
+        if (! password_verify($datos['clave'], $usuario['clave_hash'])) {
+            $usuarios->registrarFallo((int) $usuario['id']);
+            $usuario = $usuarios->buscarPorCorreo($datos['correo']);
+
+            return $this->rechazar($this->mensajeFallo($usuario));
+        }
+
+        // 3. Entró bien: deja los intentos en cero.
+        $usuarios->registrarIngreso((int) $usuario['id']);
+
+        // 4. Renueva el identificador de la sesión y recuerda quién ingresó.
         session()->regenerate(true);
         session()->set('usuario', [
             'id'     => $usuario['id'],
@@ -65,10 +85,65 @@ class Acceso extends BaseController
     }
 
     /**
-     * El mensaje es siempre el mismo, para no revelar qué correos existen.
+     * Una cuenta está bloqueada mientras no pase la hora guardada en la base.
      */
-    private function rechazar(): RedirectResponse
+    private function estaBloqueado(array $usuario): bool
     {
-        return redirect()->to('ingreso')->with('error', 'Correo o contraseña incorrectos.');
+        return $usuario['login_bloqueado_hasta'] !== null
+            && $usuario['login_bloqueado_hasta'] > date('Y-m-d H:i:s');
+    }
+
+    /**
+     * Lleva la misma cuenta para los correos que no existen. Si no lo hiciera,
+     * el mensaje revelaría qué correos tienen cuenta. Se guarda en la caché, no en la base.
+     */
+    private function contarDesconocido(string $correo): array
+    {
+        $clave  = 'ingreso_' . md5(mb_strtolower($correo));
+        $estado = cache($clave) ?? ['intentos_fallidos' => 0, 'login_bloqueado_hasta' => null];
+
+        if (! $this->estaBloqueado($estado)) {
+            $estado['intentos_fallidos']++;
+
+            if ($estado['intentos_fallidos'] >= self::MAX_INTENTOS) {
+                $estado = [
+                    'intentos_fallidos'     => 0,
+                    'login_bloqueado_hasta' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
+                ];
+            }
+
+            cache()->save($clave, $estado, DAY);
+        }
+
+        return $estado;
+    }
+
+    /**
+     * Dice cuántos intentos quedan o hasta qué hora dura el bloqueo.
+     */
+    private function mensajeFallo(array $estado): string
+    {
+        if ($this->estaBloqueado($estado)) {
+            $hora = date('H:i', strtotime($estado['login_bloqueado_hasta'] . ' +1 minute'));
+
+            return "Cuenta bloqueada por 5 intentos fallidos. Podrás intentar de nuevo a las {$hora}.";
+        }
+
+        $quedan = self::MAX_INTENTOS - $estado['intentos_fallidos'];
+
+        return 'Correo o contraseña incorrectos. '
+            . ($quedan === 1 ? 'Te queda 1 intento.' : "Te quedan {$quedan} intentos.");
+    }
+
+    /**
+     * Vuelve al formulario con el mensaje y el correo escrito. La contraseña nunca se devuelve.
+     */
+    private function rechazar(string $mensaje): RedirectResponse
+    {
+        $correo = $this->request->getPost('correo');
+
+        return redirect()->to('ingreso')
+            ->with('error', $mensaje)
+            ->with('correo', is_string($correo) ? $correo : '');
     }
 }
