@@ -43,7 +43,35 @@ class UsuarioModel extends Model
         $sql = 'INSERT INTO usuarios (nombre, correo, clave_hash, perfil)
                 VALUES (?, ?, ?, ?);';
 
-        return $sql !== '' && $this->db->query($sql, [$nombre, $correo, $hash, $perfil]);
+        return $this->db->query($sql, [$nombre, $correo, $hash, $perfil]);
+    }
+
+    /**
+     * Los datos de una cuenta, activa o no. Si no existe, devuelve null.
+     */
+    public function buscarPorId(int $id): ?array
+    {
+        $sql = 'SELECT
+                id,
+                nombre,
+                correo,
+                perfil,
+                activo
+                FROM usuarios
+                WHERE id = ?;';
+
+        return $this->db->query($sql, [$id])->getRowArray();
+    }
+
+    /**
+     * Guarda los cambios de una cuenta. Con activo en 0, la persona ya no puede entrar.
+     */
+    public function actualizar(int $id, string $nombre, string $correo, string $perfil, int $activo): bool
+    {
+        // Los signos ? se reemplazan en este orden: nombre, correo, perfil, activo e id.
+        $sql = 'UPDATE usuarios SET nombre = ?, correo = ?, perfil = ?, activo = ? WHERE id = ?;';
+
+        return $this->db->query($sql, [$nombre, $correo, $perfil, $activo, $id]);
     }
 
     /**

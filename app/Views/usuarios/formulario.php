@@ -15,7 +15,7 @@ $marca = static fn (string $campo): string => isset($errores[$campo])
 <?= $this->extend('plantilla') ?>
 
 <?= $this->section('contenido') ?>
-<form class="formulario" method="post" action="<?= site_url('usuarios') ?>">
+<form class="formulario" method="post" action="<?= site_url($id === null ? 'usuarios' : 'usuarios/' . $id) ?>">
     <?= csrf_field() ?>
 
     <?php if (isset($errores['general'])) : ?>
@@ -32,8 +32,13 @@ $marca = static fn (string $campo): string => isset($errores[$campo])
     </div>
     <div class="grupo">
         <label for="correo">Correo</label>
-        <input class="campo" id="correo" name="correo" type="email" maxlength="150" autocomplete="off"
-               value="<?= esc($escrito['correo']) ?>" required <?= $marca('correo') ?>>
+        <div class="con-dominio">
+            <input class="campo" id="correo" name="correo" maxlength="100" autocomplete="off" autocapitalize="none"
+                   spellcheck="false" pattern="[A-Za-z0-9._\-]+"
+                   title="Solo letras sin tilde, números, punto, guion o guion bajo"
+                   value="<?= esc($escrito['correo']) ?>" required <?= $marca('correo') ?>>
+            <span>@<?= esc($dominio) ?></span>
+        </div>
         <?= $error('correo') ?>
     </div>
     <div class="grupo">
@@ -46,6 +51,7 @@ $marca = static fn (string $campo): string => isset($errores[$campo])
         </select>
         <?= $error('perfil') ?>
     </div>
+    <?php if ($id === null) : ?>
     <div class="grupo">
         <label for="clave">Contraseña inicial</label>
         <input class="campo" id="clave" name="clave" type="password" minlength="8" maxlength="72"
@@ -58,6 +64,20 @@ $marca = static fn (string $campo): string => isset($errores[$campo])
                autocomplete="new-password" required <?= $marca('clave_repetida') ?>>
         <?= $error('clave_repetida') ?>
     </div>
+    <div class="grupo">
+        <label class="casilla">
+            <input class="mostrar-claves" type="checkbox">
+            Mostrar las contraseñas
+        </label>
+    </div>
+    <?php else : ?>
+    <div class="grupo">
+        <label class="casilla">
+            <input name="activo" type="checkbox" value="1" <?= $escrito['activo'] ? 'checked' : '' ?>>
+            Cuenta activa
+        </label>
+    </div>
+    <?php endif ?>
 
     <button class="boton guardar">Guardar</button>
     <a class="boton" href="<?= site_url('usuarios') ?>">Cancelar</a>

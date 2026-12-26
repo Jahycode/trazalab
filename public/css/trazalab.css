@@ -78,7 +78,9 @@ button, select, input, textarea { font: inherit; color: inherit; }
 /* Cajas y botones */
 .caja { margin: 0 0 20px; padding: 15px; border: 1px solid var(--borde); border-radius: var(--radio); }
 .boton {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-height: 36px;
     padding: 6px 12px;
     border: 1px solid #CCC;
@@ -103,9 +105,23 @@ label { display: block; margin-bottom: 5px; font-weight: bold; }
 }
 textarea.campo { height: auto; }
 .grupo { margin-bottom: 15px; }
-.formulario { max-width: 480px; }
+.formulario { max-width: 420px; }
+.con-dominio { display: flex; border-radius: var(--radio); }
+.con-dominio:focus-within { outline: 2px solid #66AFE9; outline-offset: 1px; }
+.con-dominio .campo:focus-visible { outline: 0; }
+.con-dominio .campo[aria-invalid="true"] + span { border-color: #A94442; }
+.con-dominio .campo { min-width: 0; border-radius: var(--radio) 0 0 var(--radio); }
+.con-dominio span {
+    padding: 6px 12px;
+    border: 1px solid #CCC;
+    border-left: 0;
+    border-radius: 0 var(--radio) var(--radio) 0;
+    background: #EEE;
+    color: #555;
+}
 .campo[aria-invalid="true"] { border-color: #A94442; }
 .error-campo { margin: 4px 0 0; color: #A94442; }
+.casilla { display: inline-block; margin: 0; cursor: pointer; }
 
 /* Ingreso */
 .acceso { width: 100%; max-width: 420px; margin: 40px auto; padding: 0 15px; }

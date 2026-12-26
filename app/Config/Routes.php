@@ -21,4 +21,6 @@ $routes->group('', ['filter' => ['sesion', 'perfil:supervisor']], static functio
     $routes->get('usuarios', 'Usuarios::index');
     $routes->get('usuarios/nuevo', 'Usuarios::nuevo');
     $routes->post('usuarios', 'Usuarios::crear');
+    $routes->get('usuarios/(:num)', 'Usuarios::editar/$1');
+    $routes->post('usuarios/(:num)', 'Usuarios::actualizar/$1');
 });

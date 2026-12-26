@@ -23,6 +23,7 @@ use App\Models\UsuarioModel;
                     <th>Correo</th>
                     <th>Perfil</th>
                     <th>Estado</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -32,6 +33,7 @@ use App\Models\UsuarioModel;
                         <td><?= esc($fila['correo']) ?></td>
                         <td><?= esc(UsuarioModel::PERFILES[$fila['perfil']]) ?></td>
                         <td><?= $fila['activo'] ? 'Activo' : 'Inactivo' ?></td>
+                        <td><a href="<?= site_url('usuarios/' . $fila['id']) ?>" aria-label="Editar a <?= esc($fila['nombre'], 'attr') ?>">Editar</a></td>
                     </tr>
                 <?php endforeach ?>
             </tbody>
