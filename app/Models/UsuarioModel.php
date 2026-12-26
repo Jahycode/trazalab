@@ -18,8 +18,7 @@ class UsuarioModel extends Model
     protected $returnType = 'array';
 
     /**
-     * Todos los usuarios, primero los activos y dentro de cada grupo por nombre.
-     * La vista usa estas columnas: nombre, correo, perfil y activo. El id servirá para editar.
+     * Todos los usuarios: primero los activos y, dentro de cada grupo, los últimos creados.
      */
     public function listar(): array
     {
@@ -32,7 +31,19 @@ class UsuarioModel extends Model
                 FROM usuarios u 
                 ORDER BY activo DESC,id DESC;';
 
-        return $sql === '' ? [] : $this->db->query($sql)->getResultArray();
+        return $this->db->query($sql)->getResultArray();
+    }
+
+    /**
+     * Crea una cuenta. Recibe el hash, nunca la contraseña escrita.
+     */
+    public function crear(string $nombre, string $correo, string $hash, string $perfil): bool
+    {
+        // Los signos ? se reemplazan en este orden: nombre, correo, hash y perfil.
+        $sql = 'INSERT INTO usuarios (nombre, correo, clave_hash, perfil)
+                VALUES (?, ?, ?, ?);';
+
+        return $sql !== '' && $this->db->query($sql, [$nombre, $correo, $hash, $perfil]);
     }
 
     /**
@@ -41,7 +52,13 @@ class UsuarioModel extends Model
      */
     public function buscarPorCorreo(string $correo): ?array
     {
-        $sql = 'SELECT id, nombre, perfil, clave_hash, intentos_fallidos, login_bloqueado_hasta
+        $sql = 'SELECT 
+                id,
+                nombre,
+                perfil,
+                clave_hash,
+                intentos_fallidos,
+                login_bloqueado_hasta
                 FROM usuarios u
                 WHERE correo = ?
                 AND activo = 1; ';

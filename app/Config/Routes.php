@@ -19,4 +19,6 @@ $routes->group('', ['filter' => 'sesion'], static function ($routes) {
 // Administración: además de haber ingresado, hay que ser supervisor.
 $routes->group('', ['filter' => ['sesion', 'perfil:supervisor']], static function ($routes) {
     $routes->get('usuarios', 'Usuarios::index');
+    $routes->get('usuarios/nuevo', 'Usuarios::nuevo');
+    $routes->post('usuarios', 'Usuarios::crear');
 });

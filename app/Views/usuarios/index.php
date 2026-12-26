@@ -6,6 +6,12 @@ use App\Models\UsuarioModel;
 <?= $this->extend('plantilla') ?>
 
 <?= $this->section('contenido') ?>
+<?php if (session()->getFlashdata('mensaje')) : ?>
+    <p class="mensaje-ok" role="status"><?= esc(session()->getFlashdata('mensaje')) ?></p>
+<?php endif ?>
+
+<p><a class="boton guardar" href="<?= site_url('usuarios/nuevo') ?>">Nuevo usuario</a></p>
+
 <?php if ($usuarios === []) : ?>
     <p class="caja">Todavía no hay datos para mostrar.</p>
 <?php else : ?>

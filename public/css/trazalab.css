@@ -86,7 +86,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
     background: #FFF;
     cursor: pointer;
 }
-.boton:hover { background: #E6E6E6; }
+.boton:hover { background: #E6E6E6; text-decoration: none; }
 .boton.guardar { border-color: #4CAE4C; background: var(--ok); color: #FFF; }
 .boton.guardar:hover { background: var(--ok-oscuro); }
 
@@ -102,6 +102,10 @@ label { display: block; margin-bottom: 5px; font-weight: bold; }
     background: #FFF;
 }
 textarea.campo { height: auto; }
+.grupo { margin-bottom: 15px; }
+.formulario { max-width: 480px; }
+.campo[aria-invalid="true"] { border-color: #A94442; }
+.error-campo { margin: 4px 0 0; color: #A94442; }
 
 /* Ingreso */
 .acceso { width: 100%; max-width: 420px; margin: 40px auto; padding: 0 15px; }
@@ -109,9 +113,8 @@ textarea.campo { height: auto; }
 .acceso .bajada { margin: 4px 0 20px; color: var(--gris); text-align: center; }
 .acceso .caja { background: #F5F5F5; }
 .acceso h1 { text-align: center; }
-.acceso .grupo { margin-bottom: 15px; }
 .acceso .boton { width: 100%; }
-.mensaje-error {
+.mensaje-error, .mensaje-ok {
     margin: 0 0 15px;
     padding: 10px 12px;
     border: 1px solid #EBCCD1;
@@ -119,6 +122,7 @@ textarea.campo { height: auto; }
     background: #F2DEDE;
     color: #A94442;
 }
+.mensaje-ok { border-color: #D6E9C6; background: #DFF0D8; color: #3C763D; }
 
 /* Tablas */
 .tabla { width: 100%; border-collapse: collapse; }
