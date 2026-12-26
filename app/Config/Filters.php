@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Filters\PerfilFilter;
 use App\Filters\SesionFilter;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
@@ -36,6 +37,7 @@ class Filters extends BaseFilters
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
         'sesion'        => SesionFilter::class,
+        'perfil'        => PerfilFilter::class,
     ];
 
     /**

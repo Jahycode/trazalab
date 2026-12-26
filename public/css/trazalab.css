@@ -126,6 +126,8 @@ textarea.campo { height: auto; }
 .tabla td { padding: 8px; border-top: 1px solid var(--borde); }
 .tabla tbody tr:nth-child(odd) { background: #F9F9F9; }
 .tabla .numero { text-align: right; }
+.tabla .inactivo td { color: var(--gris); }
+.tabla-ancha { overflow-x: auto; }
 
 /* Celular: el menú se abre con el botón y todo queda en una columna */
 @media (max-width: 760px) {

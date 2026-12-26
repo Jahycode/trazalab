@@ -6,9 +6,34 @@ use CodeIgniter\Model;
 
 class UsuarioModel extends Model
 {
+    // Cómo se muestra en pantalla cada valor de la columna perfil.
+    public const PERFILES = [
+        'tecnico'        => 'Técnico',
+        'tecnico_senior' => 'Técnico senior',
+        'supervisor'     => 'Supervisor',
+    ];
+
     protected $table      = 'usuarios';
     protected $primaryKey = 'id';
     protected $returnType = 'array';
+
+    /**
+     * Todos los usuarios, primero los activos y dentro de cada grupo por nombre.
+     * La vista usa estas columnas: nombre, correo, perfil y activo. El id servirá para editar.
+     */
+    public function listar(): array
+    {
+        $sql = 'SELECT 
+                id,
+                nombre,
+                correo,
+                perfil,
+                activo
+                FROM usuarios u 
+                ORDER BY activo DESC,id DESC;';
+
+        return $sql === '' ? [] : $this->db->query($sql)->getResultArray();
+    }
 
     /**
      * Busca a la persona que intenta ingresar. Si no existe o está inactiva, devuelve null.

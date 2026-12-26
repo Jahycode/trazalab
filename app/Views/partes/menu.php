@@ -25,7 +25,7 @@ $secciones = [
         ['Exportar a CSV', null, $supervisor],
     ],
     'Administración' => [
-        ['Usuarios', null, $supervisor],
+        ['Usuarios', 'usuarios', $supervisor],
         ['Lotes y proveedores', null, $supervisor],
         ['Tarjetas SIM', null, $supervisor],
         ['Módems', null, $supervisor],

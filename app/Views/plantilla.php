@@ -1,6 +1,8 @@
 <?php
-$usuario  = session('usuario');
-$perfiles = ['tecnico' => 'técnico', 'tecnico_senior' => 'técnico senior', 'supervisor' => 'supervisor'];
+
+use App\Models\UsuarioModel;
+
+$usuario = session('usuario');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -14,7 +16,7 @@ $perfiles = ['tecnico' => 'técnico', 'tecnico_senior' => 'técnico senior', 'su
     <header class="barra">
         <button class="boton-menu" type="button" aria-label="Menú" aria-expanded="false">☰</button>
         <a class="marca" href="<?= site_url('/') ?>">TrazaLab</a>
-        <span class="quien"><?= esc($usuario['nombre']) ?> <small>(<?= esc($perfiles[$usuario['perfil']]) ?>)</small></span>
+        <span class="quien"><?= esc($usuario['nombre']) ?> <small>(<?= esc(UsuarioModel::PERFILES[$usuario['perfil']]) ?>)</small></span>
         <form method="post" action="<?= site_url('salir') ?>">
             <?= csrf_field() ?>
             <button class="salir">Salir</button>

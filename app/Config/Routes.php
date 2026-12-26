@@ -15,3 +15,8 @@ $routes->group('', ['filter' => 'sesion'], static function ($routes) {
     $routes->get('etapas', 'Etapas::index');
     $routes->post('salir', 'Acceso::salir');
 });
+
+// Administración: además de haber ingresado, hay que ser supervisor.
+$routes->group('', ['filter' => ['sesion', 'perfil:supervisor']], static function ($routes) {
+    $routes->get('usuarios', 'Usuarios::index');
+});
