@@ -130,6 +130,7 @@ textarea.campo { height: auto; }
 .acceso .caja { background: #F5F5F5; }
 .acceso h1 { text-align: center; }
 .acceso .boton { width: 100%; }
+.acceso .enlace { margin: 15px 0 0; text-align: center; }
 .mensaje-error, .mensaje-ok {
     margin: 0 0 15px;
     padding: 10px 12px;

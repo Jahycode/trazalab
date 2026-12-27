@@ -19,7 +19,7 @@ class Acceso extends BaseController
             return redirect()->to('etapas');
         }
 
-        return view('acceso/ingreso');
+        return view('acceso/ingreso', ['titulo' => 'Ingreso']);
     }
 
     /**

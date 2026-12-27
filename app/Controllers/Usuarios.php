@@ -33,7 +33,7 @@ class Usuarios extends BaseController
     public function crear(): RedirectResponse|string
     {
         // 1. Si algo no cumple, vuelve al formulario con lo escrito y sus mensajes.
-        if (! $this->validateData($this->enviado(config('Trazalab')->dominioCorreo), $this->reglas() + $this->reglasClave())) {
+        if (! $this->validateData($this->enviado(config('Trazalab')->dominioCorreo), $this->reglas() + UsuarioModel::REGLAS_CLAVE)) {
             return $this->formulario($this->validator->getErrors());
         }
 
@@ -151,30 +151,6 @@ class Usuarios extends BaseController
                 'errors' => [
                     'required' => 'Elige un perfil.',
                     'in_list'  => 'Elige un perfil de la lista.',
-                ],
-            ],
-        ];
-    }
-
-    /**
-     * La contraseña inicial se pide solo al crear la cuenta.
-     */
-    private function reglasClave(): array
-    {
-        return [
-            'clave' => [
-                'rules'  => 'required|string|min_length[8]|max_length[72]',
-                'errors' => [
-                    'required'   => 'Escribe una contraseña inicial.',
-                    'min_length' => 'La contraseña debe tener al menos 8 caracteres.',
-                    'max_length' => 'La contraseña puede tener hasta 72 caracteres.',
-                ],
-            ],
-            'clave_repetida' => [
-                'rules'  => 'required|string|matches[clave]',
-                'errors' => [
-                    'required' => 'Repite la contraseña.',
-                    'matches'  => 'Las dos contraseñas no son iguales.',
                 ],
             ],
         ];

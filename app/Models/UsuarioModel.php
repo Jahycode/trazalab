@@ -13,6 +13,25 @@ class UsuarioModel extends Model
         'supervisor'     => 'Supervisor',
     ];
 
+    // Lo que se exige a una contraseña, al crear la cuenta y al recuperarla.
+    public const REGLAS_CLAVE = [
+        'clave' => [
+            'rules'  => 'required|string|min_length[8]|max_length[72]',
+            'errors' => [
+                'required'   => 'Escribe una contraseña.',
+                'min_length' => 'La contraseña debe tener al menos 8 caracteres.',
+                'max_length' => 'La contraseña puede tener hasta 72 caracteres.',
+            ],
+        ],
+        'clave_repetida' => [
+            'rules'  => 'required|string|matches[clave]',
+            'errors' => [
+                'required' => 'Repite la contraseña.',
+                'matches'  => 'Las dos contraseñas no son iguales.',
+            ],
+        ],
+    ];
+
     protected $table      = 'usuarios';
     protected $primaryKey = 'id';
     protected $returnType = 'array';
@@ -39,7 +58,7 @@ class UsuarioModel extends Model
      */
     public function crear(string $nombre, string $correo, string $hash, string $perfil): bool
     {
-        // Los signos ? se reemplazan en este orden: nombre, correo, hash y perfil.
+        
         $sql = 'INSERT INTO usuarios (nombre, correo, clave_hash, perfil)
                 VALUES (?, ?, ?, ?);';
 
@@ -68,8 +87,13 @@ class UsuarioModel extends Model
      */
     public function actualizar(int $id, string $nombre, string $correo, string $perfil, int $activo): bool
     {
-        // Los signos ? se reemplazan en este orden: nombre, correo, perfil, activo e id.
-        $sql = 'UPDATE usuarios SET nombre = ?, correo = ?, perfil = ?, activo = ? WHERE id = ?;';
+       
+        $sql = 'UPDATE usuarios SET 
+                nombre = ?, 
+                correo = ?, 
+                perfil = ?, 
+                activo = ? 
+                WHERE id = ?;';
 
         return $this->db->query($sql, [$nombre, $correo, $perfil, $activo, $id]);
     }
@@ -91,7 +115,7 @@ class UsuarioModel extends Model
                 WHERE correo = ?
                 AND activo = 1; ';
 
-        // El correo reemplaza al signo ? de la consulta.
+        
         return $this->db->query($sql, [$correo])->getRowArray();
     }
 
@@ -102,7 +126,7 @@ class UsuarioModel extends Model
     {
         $bloqueadoHasta = date('Y-m-d H:i:s', strtotime('+15 minutes'));
 
-        // El primer ? es la hora en que termina el bloqueo y el segundo, el id del usuario.
+        
         $sql = 'UPDATE usuarios SET 
                 login_bloqueado_hasta = IF(intentos_fallidos + 1 >= 5, ?, login_bloqueado_hasta),
                 intentos_fallidos = IF(intentos_fallidos + 1 >=5, 0, intentos_fallidos + 1)
@@ -116,9 +140,58 @@ class UsuarioModel extends Model
      */
     public function registrarIngreso(int $id): void
     {
-        // El ? es el id del usuario.
-        $sql = 'UPDATE usuarios SET intentos_fallidos = 0, login_bloqueado_hasta = NULL WHERE id = ?;';
+        
+        $sql = 'UPDATE usuarios SET 
+                intentos_fallidos = 0, 
+                login_bloqueado_hasta = NULL 
+                WHERE id = ?;';
 
         $this->db->query($sql, [$id]);
+    }
+
+    /**
+     * Guarda el enlace que pidió la persona: el hash de su código y la hora en que vence.
+     */
+    public function guardarRecuperacion(int $id, string $hash, string $venceEn): bool
+    {
+        
+        $sql = 'UPDATE usuarios SET 
+                clave_recuperacion_hash = ?, 
+                recuperacion_vence_en = ? 
+                WHERE id = ?;';
+
+        return $this->db->query($sql, [$hash, $venceEn, $id]);
+    }
+
+    /**
+     * La cuenta activa a la que pertenece un enlace vigente. Si el enlace no existe o ya venció, devuelve null.
+     */
+    public function buscarPorRecuperacion(string $hash, string $ahora): ?array
+    {
+        $sql = 'SELECT 
+                id, 
+                correo 
+                FROM usuarios
+                WHERE clave_recuperacion_hash = ?
+                AND recuperacion_vence_en > ?
+                AND activo = 1';
+
+        return $this->db->query($sql, [$hash, $ahora])->getRowArray();
+    }
+
+    /**
+     * Cambia la contraseña, borra el enlace para que no se use de nuevo y quita el bloqueo si lo había.
+     */
+    public function cambiarClave(int $id, string $claveHash): bool
+    {
+        $sql = 'UPDATE usuarios SET 
+                clave_hash = ?, 
+                clave_recuperacion_hash = NULL, 
+                recuperacion_vence_en = NULL,
+                intentos_fallidos = 0,
+                login_bloqueado_hasta = NULL
+                WHERE id = ?;';
+
+        return $this->db->query($sql, [$claveHash, $id]);
     }
 }

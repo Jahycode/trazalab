@@ -2,10 +2,12 @@
 const botonMenu = document.querySelector('.boton-menu');
 const menu = document.querySelector('.menu');
 
-botonMenu.addEventListener('click', () => {
-    const abierto = menu.classList.toggle('abierto');
-    botonMenu.setAttribute('aria-expanded', abierto);
-});
+if (botonMenu) {
+    botonMenu.addEventListener('click', () => {
+        const abierto = menu.classList.toggle('abierto');
+        botonMenu.setAttribute('aria-expanded', abierto);
+    });
+}
 
 // Muestra u oculta las contraseñas de un formulario, para revisarlas antes de guardar.
 const mostrarClaves = document.querySelector('.mostrar-claves');

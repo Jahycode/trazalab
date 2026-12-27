@@ -9,6 +9,10 @@ $routes->addRedirect('/', 'etapas');
 // Páginas abiertas: las únicas que se ven sin haber ingresado.
 $routes->get('ingreso', 'Acceso::index');
 $routes->post('ingreso', 'Acceso::entrar');
+$routes->get('recuperar', 'Recuperacion::index');
+$routes->post('recuperar', 'Recuperacion::pedir');
+$routes->get('recuperar/(:alphanum)', 'Recuperacion::elegir/$1');
+$routes->post('recuperar/(:alphanum)', 'Recuperacion::cambiar/$1');
 
 // Todo lo demás pasa primero por el filtro "sesion".
 $routes->group('', ['filter' => 'sesion'], static function ($routes) {
