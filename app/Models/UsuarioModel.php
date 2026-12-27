@@ -107,6 +107,7 @@ class UsuarioModel extends Model
         $sql = 'SELECT 
                 id,
                 nombre,
+                correo,
                 perfil,
                 clave_hash,
                 intentos_fallidos,

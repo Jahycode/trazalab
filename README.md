@@ -43,7 +43,6 @@ Como máximo dos tareas de desarrollo en curso; los informes no cuentan en ese l
 
 - **T3** · Entorno local y prueba del hosting (21-12)
 - **T6** · Revisión y formato del informe 1 (27-12)
-- **T8** · Usuarios, acceso, recuperación por correo y estilos base (07-01)
 
 </td>
 <td valign="top">
@@ -56,6 +55,7 @@ Como máximo dos tareas de desarrollo en curso; los informes no cuentan en ese l
 - **T4** · Modelo de datos y diagramas (24-12)
 - **T5** · Prototipos de las pantallas (25-12)
 - **T7** · Base de datos y 10.000 registros de prueba (03-01)
+- **T8** · Usuarios, acceso, recuperación por correo y estilos base (07-01)
 
 </td>
 </tr>

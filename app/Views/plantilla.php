@@ -28,6 +28,9 @@ $usuario = session('usuario');
 
         <main class="contenido">
             <h1><?= esc($titulo) ?></h1>
+            <?php if (session()->getFlashdata('error')) : ?>
+                <p class="mensaje-error" role="alert"><?= esc(session()->getFlashdata('error')) ?></p>
+            <?php endif ?>
             <?= $this->renderSection('contenido') ?>
         </main>
     </div>

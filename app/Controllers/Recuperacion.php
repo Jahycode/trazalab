@@ -47,8 +47,9 @@ class Recuperacion extends BaseController
                 return redirect()->to('recuperar')->with('error', 'No se pudo guardar la solicitud.');
             }
 
-            // 3. El código completo viaja solo en el enlace.
-            $this->enviar($correo, site_url('recuperar/' . $codigo));
+            // 3. El código completo viaja solo en el enlace, y siempre al correo guardado en la base:
+            //    MariaDB ignora las tildes al comparar, así que lo escrito podría ser la dirección de otra persona.
+            $this->enviar($usuario, site_url('recuperar/' . $codigo));
         }
 
         // El mensaje es siempre el mismo, para no revelar qué correos tienen cuenta.
@@ -65,7 +66,7 @@ class Recuperacion extends BaseController
             return $this->enlaceInvalido();
         }
 
-        return $this->formulario($codigo);
+        return $this->formulario($codigo, session()->getFlashdata('error'));
     }
 
     /**
@@ -115,12 +116,28 @@ class Recuperacion extends BaseController
     }
 
     /**
-     * Por ahora anota el enlace en writable/logs, solo en desarrollo. Después saldrá por correo.
+     * Envía el enlace al correo de la cuenta. Si falla, CodeIgniter anota el motivo en writable/logs.
      */
-    private function enviar(string $correo, string $enlace): void
+    private function enviar(array $usuario, string $enlace): void
     {
-        if (ENVIRONMENT === 'development') {
-            log_message('info', "Enlace de recuperación para {$correo}: {$enlace}");
+        // Las cuentas de demostración terminan en .test, un dominio que no existe, así que no se les envía nada.
+        // En desarrollo, su enlace queda anotado en writable/logs para poder probar.
+        if (str_ends_with($usuario['correo'], '.test')) {
+            if (ENVIRONMENT === 'development') {
+                log_message('info', "Enlace de recuperación para {$usuario['correo']}: {$enlace}");
+            }
+
+            return;
         }
+
+        $config = config('Email');
+
+        service('email')
+            ->setFrom($config->SMTPUser, $config->fromName)
+            ->setTo($usuario['correo'])
+            ->setSubject('Cambia tu contraseña de TrazaLab')
+            ->setMessage(view('correos/recuperar', ['nombre' => $usuario['nombre'], 'enlace' => $enlace]))
+            ->setAltMessage("Para elegir una contraseña nueva, abre este enlace. Vence en 30 minutos:\n\n{$enlace}")
+            ->send();
     }
 }
