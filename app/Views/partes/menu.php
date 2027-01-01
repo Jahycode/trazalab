@@ -18,7 +18,7 @@ $secciones = [
     ],
     'Consultas' => [
         ['Módems por etapa', 'etapas', $todos],
-        ['Historia de un módem', null, $todos],
+        ['Historia de un módem', 'historia', $todos],
     ],
     'Indicadores' => [
         ['Dashboard', null, $supervisor],

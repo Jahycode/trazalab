@@ -150,6 +150,49 @@ textarea.campo { height: auto; }
 .tabla .inactivo td { color: var(--gris); }
 .tabla-ancha { overflow-x: auto; }
 
+/* Historia de un módem */
+.buscador { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 20px; }
+.ficha { display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; margin: 0 0 24px; }
+.ficha dt { font-weight: bold; }
+.ficha dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.etiqueta {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: var(--radio);
+    background: var(--principal);
+    color: #FFF;
+    font-size: 12px;
+    font-weight: bold;
+}
+.etiqueta.cerrada { background: #DFF0D8; color: #2B542C; }
+.ingreso { margin-bottom: 20px; border: 1px solid var(--borde); border-radius: var(--radio); }
+.ingreso small { display: block; color: var(--gris); font-size: 13px; font-weight: normal; overflow-wrap: anywhere; }
+.ingreso small:empty { display: none; }
+.ingreso small.visto { color: var(--tinta); white-space: pre-line; }
+.ingreso > summary { padding: 10px 15px; background: #F5F5F5; font-weight: bold; cursor: pointer; }
+.ingreso > summary .etiqueta { margin-left: 8px; }
+.ingreso .tabla tbody tr { background: #FFF; }
+.ingreso td { white-space: nowrap; vertical-align: top; }
+.ingreso .tabla > * > tr > :first-child { padding-left: 32px; }
+.ingreso .detalle { width: 100%; min-width: 220px; white-space: normal; }
+.ingreso .tabla .se-abre { cursor: pointer; }
+.ingreso .tabla .se-abre:hover { background: #F9F9F9; }
+.ingreso .tabla .abierta, .ingreso .tabla .abierta:hover, .ingreso .tabla .panel { background: #F7FAFD; }
+.ingreso .abierta .nombradas { display: none; } /* al abrir, el panel ya las nombra */
+.flecha { position: absolute; margin-left: -20px; padding: 0 3px; border: 0; background: none; font-size: 11px; line-height: 20px; cursor: pointer; }
+.flecha::before { content: "▶"; }
+.abierta .flecha::before { content: "▼"; }
+.resultado { display: inline-block; min-width: 44px; padding: 1px 8px; border-radius: var(--radio); background: #EEE; color: #666; font-size: 12px; font-weight: bold; text-align: center; }
+.resultado[data-valor="OK"] { background: #DFF0D8; color: #2B542C; }
+.resultado[data-valor="Falla"] { background: #F2DEDE; color: #A02622; }
+.resultado[data-valor="En curso"] { padding: 0; background: none; color: var(--gris); font-size: inherit; font-weight: normal; }
+.ingreso .panel > td { padding-top: 0; padding-bottom: 14px; border-top: 0; }
+.soluciones { width: 100%; border: 1px solid var(--borde); border-radius: var(--radio); border-spacing: 0; background: #FFF; }
+.soluciones th { width: 42%; padding: 10px 14px 3px; border: 0; }
+.ingreso .soluciones td { padding: 3px 14px; border: 0; white-space: normal; overflow-wrap: anywhere; }
+.ingreso .soluciones tr:last-child td { padding-bottom: 10px; }
+.soluciones .aparte td:last-child { color: var(--gris); }
+
 /* Celular: el menú se abre con el botón y todo queda en una columna */
 @media (max-width: 760px) {
     .boton-menu { display: block; }

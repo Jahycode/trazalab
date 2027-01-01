@@ -15,7 +15,7 @@ class SesionFilter implements FilterInterface
     public function before(RequestInterface $request, $arguments = null)
     {
         if (! session()->has('usuario')) {
-            return redirect()->to('ingreso');
+            return $this->rechazar();
         }
 
         // Vuelve a leer la cuenta: el supervisor pudo desactivarla o cambiarle el perfil.
@@ -24,7 +24,7 @@ class SesionFilter implements FilterInterface
         if ($usuario === null || ! $usuario['activo']) {
             session()->remove('usuario');
 
-            return redirect()->to('ingreso')->with('error', 'Tu cuenta ya no está activa. Habla con tu supervisor.');
+            return $this->rechazar('Tu cuenta ya no está activa. Habla con tu supervisor.');
         }
 
         session()->set('usuario', [
@@ -36,5 +36,20 @@ class SesionFilter implements FilterInterface
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
+    }
+
+    /**
+     * Una página manda a la persona al ingreso. La API responde 401 en JSON,
+     * porque quien la llama espera datos y no una página.
+     */
+    private function rechazar(?string $mensaje = null): ResponseInterface
+    {
+        if (url_is('api/*')) {
+            return service('response')->setStatusCode(401)->setJSON(['error' => $mensaje ?? 'Tienes que iniciar sesión.']);
+        }
+
+        $ingreso = redirect()->to('ingreso');
+
+        return $mensaje === null ? $ingreso : $ingreso->with('error', $mensaje);
     }
 }
